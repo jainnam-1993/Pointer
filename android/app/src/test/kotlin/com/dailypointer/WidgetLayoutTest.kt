@@ -120,4 +120,15 @@ class WidgetLayoutTest {
         val bad = layouts.flatMap { f -> tags(f).filter { it !in allowed }.map { "${f.path}: <$it>" } }
         assertEquals("RemoteViews cannot inflate these tags", emptyList<String>(), bad)
     }
+
+    /** A maxResize attribute stops the launcher's resize handles there; 600x420 dp fell short of a Fold's inner screen. */
+    @Test
+    fun widgetResizesToTheLauncherGridEdge() {
+        val ns = "http://schemas.android.com/apk/res/android"
+        val info = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }.newDocumentBuilder()
+            .parse(File("src/main/res/xml/pointer_widget_info.xml")).documentElement
+        assertEquals("maxResizeWidth", "", info.getAttributeNS(ns, "maxResizeWidth"))
+        assertEquals("maxResizeHeight", "", info.getAttributeNS(ns, "maxResizeHeight"))
+        assertEquals(setOf("horizontal", "vertical"), info.getAttributeNS(ns, "resizeMode").split("|").toSet())
+    }
 }
